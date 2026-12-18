@@ -1,5 +1,16 @@
 [
   {
+    "version": "2.1.35",
+    "date": "2026-12-18",
+    "categories": {
+      "Corrigé": [
+        "**Vidéos manquantes (que des .vtt)** : `--sub-langs` réduit à `fr,en` (le `all` provoquait ~150 requêtes de sous-titres et des HTTP 429 qui abattaient tout le run)",
+        "`--ignore-errors` : un 429 sur sous-titres/commentaires n'interrompt plus la vidéo ; un run sans fichier vidéo produit est quand même traité comme échec (`expectFile`)",
+        "Retry automatique dans la session : jusqu'à 3 nouvelles tentatives espacées de 30s avant échec définitif"
+      ]
+    }
+  },
+  {
     "version": "2.1.34",
     "date": "2026-12-18",
     "categories": {

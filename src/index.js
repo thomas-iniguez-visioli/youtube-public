@@ -965,7 +965,7 @@ const downloadbacklog = (parameter) => {
       }
     }, (proc) => {
       currentDownloadProcess = proc;
-    })
+    }, { expectFile: true })
       .then(async (res) => {
         currentDownloadProcess = null;
         currentDownloadParameter = null;
@@ -1052,6 +1052,10 @@ const downloaddata = (parameter) => {
     .catch(err => log.warn(`Erreur mise à jour métadonnées : ${err.message}`));
 };
 
+const downloadRetries = new Map(); // url -> nombre de tentatives dans cette session
+const MAX_RETRIES_PER_SESSION = 3;
+const RETRY_DELAY_MS = 30000;
+
 const processBacklog = async () => {
   if (backlog.length > 0 && !isDownloading) {
     isDownloading = true;
@@ -1059,9 +1063,22 @@ const processBacklog = async () => {
     try {
       await downloadbacklog(url);
       clearFailed(url);
+      downloadRetries.delete(url);
     } catch (err) {
       log.error(`Erreur de téléchargement pour ${url}: ${err.message}`);
-      recordFailed(url);
+      const attempts = (downloadRetries.get(url) || 0) + 1;
+      downloadRetries.set(url, attempts);
+      if (attempts <= MAX_RETRIES_PER_SESSION) {
+        log.info(`Nouvelle tentative (${attempts}/${MAX_RETRIES_PER_SESSION}) pour ${url} dans ${RETRY_DELAY_MS / 1000}s.`);
+        setTimeout(() => {
+          if (!backlog.includes(url)) {
+            backlog.push(url);
+            saveBacklog();
+          }
+        }, RETRY_DELAY_MS);
+      } else {
+        recordFailed(url); // échec définitif pour cette session
+      }
     } finally {
       backlog.shift();
       saveBacklog();

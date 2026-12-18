@@ -35,10 +35,11 @@ function createDownloadArgs(parameter, ffmpegDir, storagePath, outputFileFormat,
     '--postprocessor-args', 'ffmpeg:-preset superfast',
     '--write-subs',
     '--write-auto-subs',
-    '--sub-langs', 'fr.*,en.*,all',
+    '--sub-langs', 'fr,en',
     '--convert-subs', 'vtt',
     '--write-comments',
     '--extractor-args', 'youtube:max_comments=25',
+    '--ignore-errors', // un 429 sur sous-titres/commentaires ne doit pas abortir la vidéo
     '--retries', '10',
     '--fragment-retries', '10',
     '--extractor-retries', '10',
@@ -61,7 +62,7 @@ function createDownloadArgs(parameter, ffmpegDir, storagePath, outputFileFormat,
   return args;
 }
 
-function runDownload(ytdlpPath, args, logger, onVideoFinished, onProgress, onProcessCreated) {
+function runDownload(ytdlpPath, args, logger, onVideoFinished, onProgress, onProcessCreated, opts = {}) {
   return new Promise((resolve, reject) => {
     // Quote all arguments to handle spaces
     const quotedArgs = args.map((arg) => {
@@ -150,6 +151,11 @@ function runDownload(ytdlpPath, args, logger, onVideoFinished, onProgress, onPro
 
     childProcess.on('close', (code) => {
       if (code === 0) {
+        if (completedFiles.size === 0 && opts.expectFile) {
+          // --ignore-errors peut faire sortir 0 sans fichier (ex: vidéo elle-même en 429)
+          reject(new Error('ytdlp a terminé sans produire de fichier vidéo'));
+          return;
+        }
         // Émettre uniquement maintenant : le processus a réussi, les fichiers existent.
         if (onVideoFinished) {
           for (const file of completedFiles) {
