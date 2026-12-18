@@ -624,6 +624,61 @@ const saveBacklog = () => {
   }
 };
 
+// --- Échecs de téléchargement persistants : re-téléchargés automatiquement au changement de version ---
+const failedFile = path.join(app.getPath('userData'), 'failed-downloads.txt');
+const failedDownloads = [];
+
+const saveFailed = () => {
+  try {
+    fs.writeFileSync(failedFile, failedDownloads.join('\n'), 'utf8');
+  } catch (err) {
+    log.error(`Erreur lors de la sauvegarde des échecs : ${err.message}`);
+  }
+};
+
+const loadFailed = () => {
+  try {
+    if (fs.existsSync(failedFile)) {
+      const lines = fs.readFileSync(failedFile, 'utf8').split('\n').map(l => l.trim()).filter(l => l.length > 0);
+      failedDownloads.length = 0;
+      lines.forEach(l => { if (!failedDownloads.includes(l)) failedDownloads.push(l); });
+      log.info(`Échecs persistés rechargés : ${failedDownloads.length} éléments.`);
+    }
+  } catch (err) {
+    log.error(`Erreur lors du chargement des échecs : ${err.message}`);
+  }
+};
+
+const recordFailed = (url) => {
+  if (!failedDownloads.includes(url)) {
+    failedDownloads.push(url);
+    saveFailed();
+  }
+};
+
+const clearFailed = (url) => {
+  const i = failedDownloads.indexOf(url);
+  if (i !== -1) {
+    failedDownloads.splice(i, 1);
+    saveFailed();
+  }
+};
+
+// Remet dans la backlog les URLs qui ont échoué (versions précédentes), une fois par version.
+const requeueFailedDownloads = () => {
+  let n = 0;
+  for (const url of [...failedDownloads]) {
+    if (!backlog.includes(url)) {
+      backlog.push(url);
+      n++;
+    }
+  }
+  if (n > 0) {
+    saveBacklog();
+    log.info(`Re-queue de ${n} téléchargement(s) échoué(s) (versions précédentes).`);
+  }
+};
+
 const loadBacklog = () => {
   try {
     if (fs.existsSync(backlogFile)) {
@@ -649,6 +704,7 @@ if (fs.existsSync(backlogFile)) {
     if (eventType === 'change' && !isSavingBacklog) {
       log.info('Modification externe du backlog détectée, rechargement...');
       loadBacklog();
+loadFailed();
     }
   });
 } else {
@@ -1002,8 +1058,10 @@ const processBacklog = async () => {
     const url = backlog[0];
     try {
       await downloadbacklog(url);
+      clearFailed(url);
     } catch (err) {
       log.error(`Erreur de téléchargement pour ${url}: ${err.message}`);
+      recordFailed(url);
     } finally {
       backlog.shift();
       saveBacklog();
@@ -1113,6 +1171,7 @@ async function build() {
   const isNewVersion = currentVersion !== lastVersion;
   if (isNewVersion) {
     log.info(`Nouvelle version détectée : ${lastVersion} -> ${currentVersion}. Mise à jour forcée des assets.`);
+    requeueFailedDownloads();
   }
 
   // Create necessary directories
