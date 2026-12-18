@@ -42,17 +42,14 @@ test('certificate trust is skipped when the list is missing', async () => {
   assert.ok(messages.length > 0);
 });
 
-test('package.json author and build publisherName match certificate CN without CN= prefix', () => {
+test('app signing is disabled in package.json (no signtoolOptions.publisherName)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-  const certCn = SIGNING_CERT_SUBJECT.replace(/^CN=/, '');
-  assert.strictEqual(pkg.author, certCn, 'package.json author must match certificate CN');
-  const rawPublisher = pkg.build?.win?.signtoolOptions?.publisherName;
-  const publisherNames = Array.isArray(rawPublisher) ? rawPublisher : [rawPublisher];
-  assert.ok(publisherNames.includes(certCn), 'signtoolOptions.publisherName must contain certificate CN');
-  assert.ok(!publisherNames.some((name) => /cn=/i.test(name)), 'signtoolOptions.publisherName must not contain CN=');
+  const win = (pkg.build && pkg.build.win) || {};
+  assert.ok(!win.signtoolOptions || !win.signtoolOptions.publisherName, 'signtoolOptions.publisherName doit être absent (signature désactivée)');
+  assert.ok(!/WIN_CSC_LINK/.test(pkg.scripts['dist:local'] || ''), 'dist:local ne doit plus référencer de certificat pfx');
 });
 
-test('configureAutoUpdaterCodeSignatureVerifier accepts when standard verification passes', async () => {
+test('configureAutoUpdaterCodeSignatureVerifier accepte quand la vérification standard passe (signature désactivée)', async () => {
   const fakeUpdater = {
     _verifyUpdateCodeSignature: async () => null,
   };
@@ -61,7 +58,7 @@ test('configureAutoUpdaterCodeSignatureVerifier accepts when standard verificati
   assert.strictEqual(res, null);
 });
 
-test('configureAutoUpdaterCodeSignatureVerifier falls back to trusted.json when Windows returns Status: 1 (untrusted root)', async () => {
+test('configureAutoUpdaterCodeSignatureVerifier accepte même si Windows retourne Status: 1 (signature désactivée)', async () => {
   const list = readTrustedCerts(path.join(__dirname, '..'));
   const pinnedThumb = list[0].thumbprint;
   const rawInfoError = `Sign verification failed, installer signed with incorrect certificate: publisherNames: spartan_arbinger, raw info: ${JSON.stringify({
@@ -79,10 +76,10 @@ test('configureAutoUpdaterCodeSignatureVerifier falls back to trusted.json when 
   };
   configureAutoUpdaterCodeSignatureVerifier(fakeUpdater, path.join(__dirname, '..'));
   const res = await fakeUpdater._verifyUpdateCodeSignature(['spartan_arbinger'], 'test.exe');
-  assert.strictEqual(res, null, 'Must accept update when thumbprint is in trusted.json');
+  assert.strictEqual(res, null, 'Doit accepter la mise à jour (vérification de signature désactivée)');
 });
 
-test('configureAutoUpdaterCodeSignatureVerifier rejects unknown thumbprint or mismatched publisher', async () => {
+test('configureAutoUpdaterCodeSignatureVerifier accepte même une empreinte inconnue (signature désactivée)', async () => {
   const rawInfoUnknown = `Sign verification failed, installer signed with incorrect certificate: publisherNames: spartan_arbinger, raw info: ${JSON.stringify({
     SignerCertificate: {
       Thumbprint: '0000000000000000000000000000000000000000',
@@ -98,5 +95,5 @@ test('configureAutoUpdaterCodeSignatureVerifier rejects unknown thumbprint or mi
   };
   configureAutoUpdaterCodeSignatureVerifier(fakeUpdater, path.join(__dirname, '..'));
   const res = await fakeUpdater._verifyUpdateCodeSignature(['spartan_arbinger'], 'test.exe');
-  assert.strictEqual(res, rawInfoUnknown, 'Must reject unknown thumbprint');
+  assert.strictEqual(res, null, 'Doit tout accepter since la vérification de signature est désactivée');
 });

@@ -1,8 +1,8 @@
 name: Rotation du certificat de signature
 
 on:
-  schedule:
-    - cron: '0 4 1 1 *'
+  # Planification désactivée : la signature de l'app est coupée (voir main.yml).
+  # Le workflow reste lançable manuellement si besoin.
   workflow_dispatch:
     inputs:
       cutover:

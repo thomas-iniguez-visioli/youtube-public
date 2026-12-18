@@ -12,7 +12,7 @@
     "start": "bun run tailwindcss -i src/client-dist/tailwind-input.css -o src/client-dist/tailwind.css ; electron .",
     "test": "bun test",
     "dist": "electron-builder --win",
-    "dist:local": "cmd /c \"set WIN_CSC_LINK=spartan_arbinger.pfx&& electron-builder --win\"",
+    "dist:local": "electron-builder --win",
     "watch:css": "bun run tailwindcss -i src/client-dist/tailwind-input.css -o src/client-dist/tailwind.css --watch"
   },
   "dependencies": {
@@ -73,12 +73,6 @@
       "!**/node_modules/.bin"
     ],
     "win": {
-      "signtoolOptions": {
-        "publisherName": [
-          "spartan_arbinger",
-          "SignPath Foundation"
-        ]
-      },
       "target": [
         "nsis",
         "portable",

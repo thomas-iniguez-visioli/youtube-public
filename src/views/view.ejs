@@ -39,36 +39,7 @@
     <!-- Toast Container -->
     <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1060;">
     </div>
-    <nav class="navbar navbar-expand-lg navbar-dark sticky-top mb-4">
-        <div class="container-fluid">
-            <a class="navbar-brand d-flex align-items-center" href="/">
-                <img src="/favicon.ico" width="30" height="30" class="me-2" alt="">
-                <div class="d-flex flex-column">
-                    <strong>YouTube Downloader</strong>
-                    <span style="font-size: 0.65rem; color: #aaaaaa; margin-top: -5px;">v<%= typeof appVersion !== 'undefined' ? appVersion : '' %></span>
-                </div>
-            </a>
-            
-            <div class="d-flex flex-grow-1 justify-content-center mx-4">
-                <form id="commandForm" class="d-flex w-100 search-container m-0 flex-column">
-                    <div class="d-flex w-100 align-items-center">
-                        <input class="form-control me-2 rounded-pill ps-4" type="text" id="commandInput" placeholder="Coller une URL YouTube..." required>
-                        <button class="btn btn-outline-light rounded-pill px-4" type="submit">Télécharger</button>
-                        <button type="button" class="btn btn-outline-secondary rounded-pill ms-2" title="Changer le dossier de téléchargement" onclick="changeFolder()">📂</button>
-                    </div>
-                    <small class="text-muted text-center mt-1" style="font-size: 0.65rem; color: #777 !important;">Fichier backlog : <%= typeof backlogFile !== 'undefined' ? backlogFile : '' %></small>
-                </form>
-            </div>
-            <div class="d-flex">
-                <a href="/patchnotes" class="btn btn-outline-secondary rounded-pill px-4 me-2">📜 Notes</a>
-                <a href="/suggestions" class="btn btn-outline-primary rounded-pill px-4 me-2">✨ Suggestions</a>
-                <a href="/favorites" class="btn btn-outline-danger rounded-pill px-4 me-2">Favoris (<%= typeof favoritesCount !== 'undefined' ? favoritesCount : 0 %>)</a>
-                <a href="/queue" class="btn btn-outline-success rounded-pill px-4 me-2">File (<%= typeof queueCount !== 'undefined' ? queueCount : 0 %>)</a>
-                <a href="/playlists" class="btn btn-outline-warning rounded-pill px-4 me-2">Playlists</a>
-                <a href="/history" class="btn btn-outline-info rounded-pill px-4">Historique (<%= typeof historyCount !== 'undefined' ? historyCount : 0 %>/<%= typeof historyLimit !== 'undefined' ? historyLimit : 0 %>)</a>
-            </div>
-        </div>
-    </nav>
+        <%- include('partials/nav', { activePage: '' }) %>
 
     <div class="max-w-[1600px] mx-auto px-6 mt-6">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -80,7 +51,7 @@
                     </video>
                 </div>
 
-                <h1 class="video-title"><%= (typeof videodata !== 'undefined' && videodata.title) ? videodata.title : title %></h1>
+                <h1 class="video-title text-xl font-bold text-white mb-3"><%= (typeof videodata !== 'undefined' && videodata.title) ? videodata.title : title %></h1>
                 
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div class="video-meta">
@@ -88,18 +59,18 @@
                         <strong><a href="/channel?name=<%= (typeof videodata !== 'undefined' && videodata.uploader) ? encodeURIComponent(videodata.uploader) : '' %>" style="color: #ffffff; text-decoration: none; vertical-align: middle;"><%= (typeof videodata !== 'undefined' && videodata.uploader) ? videodata.uploader : 'Uploader inconnu' %></a></strong> • <%= (typeof videodata !== 'undefined' && videodata.view_count) ? videodata.view_count.toLocaleString() + ' vues' : '' %>
                     </div>
                     <div class="d-flex align-items-center">
-                        <button id="watchedToggleBtn" class="btn <%= (typeof isWatched !== 'undefined' && isWatched) ? 'btn-success' : 'btn-outline-secondary' %> btn-sm me-2" onclick="toggleWatchedAction(<%- JSON.stringify(code).replace(/\"/g, '&quot;') %>)">
+                        <button id="watchedToggleBtn" class="<%= (typeof isWatched !== 'undefined' && isWatched) ? 'bg-emerald-600 text-white' : 'border border-white/15 bg-white/5 text-neutral-200' %> rounded-full px-4 py-1.5 text-xs font-semibold transition me-2" onclick="toggleWatchedAction(<%- JSON.stringify(code).replace(/\"/g, '&quot;') %>)">
                             <%= (typeof isWatched !== 'undefined' && isWatched) ? '✓ Vu' : '○ Non vu' %>
                         </button>
-                        <button id="favoriteBtn" class="btn <%= isFavorite ? 'btn-danger' : 'btn-outline-danger' %> btn-sm me-2" onclick="toggleFavorite(<%- JSON.stringify(code).replace(/\"/g, '&quot;') %>)">
+                        <button id="favoriteBtn" class="<%= isFavorite ? 'bg-red-600 text-white' : 'border border-red-500/40 bg-red-500/5 text-red-400' %> rounded-full px-4 py-1.5 text-xs font-semibold transition me-2" onclick="toggleFavorite(<%- JSON.stringify(code).replace(/\"/g, '&quot;') %>)">
                             <%= isFavorite ? '❤' : '♡' %> Favori
                         </button>
-                        <button class="btn btn-outline-info btn-sm me-2" onclick="shareVideo(<%- JSON.stringify((typeof videodata !== 'undefined' && videodata.webpage_url) ? videodata.webpage_url : ('https://www.youtube.com/watch?v=' + code)).replace(/\"/g, '&quot;') %>)">
+                        <button class="border border-cyan-500/40 bg-cyan-500/5 hover:bg-cyan-500/10 text-cyan-400 rounded-full px-4 py-1.5 text-xs font-semibold transition me-2" onclick="shareVideo(<%- JSON.stringify((typeof videodata !== 'undefined' && videodata.webpage_url) ? videodata.webpage_url : ('https://www.youtube.com/watch?v=' + code)).replace(/\"/g, '&quot;') %>)">
                             ↗ Partager
                         </button>
-                        <button class="btn btn-outline-success btn-sm me-2" onclick='addToQueue(<%- JSON.stringify(code) %>)'>File d'attente</button>
+                        <button class="border border-emerald-500/40 bg-emerald-500/5 hover:bg-emerald-500/10 text-emerald-400 rounded-full px-4 py-1.5 text-xs font-semibold transition me-2" onclick='addToQueue(<%- JSON.stringify(code) %>)'>File d'attente</button>
                         <% if (typeof videodata !== 'undefined' && videodata.uploader && videodata.uploader !== 'Uploader inconnu') { %>
-                            <a href="/channel?name=<%= encodeURIComponent(videodata.uploader) %>" class="btn btn-outline-info btn-sm me-2">
+                            <a href="/channel?name=<%= encodeURIComponent(videodata.uploader) %>" class="border border-cyan-500/40 bg-cyan-500/5 hover:bg-cyan-500/10 text-cyan-400 rounded-full px-4 py-1.5 text-xs font-semibold transition me-2">
                                 📺 Voir la chaîne
                             </a>
                         <% } %>
@@ -113,12 +84,12 @@
                             }
                         }
                         if (targetChannelUrl) { %>
-                            <button class="btn btn-outline-primary btn-sm me-2" onclick="downloadChannel(<%- JSON.stringify(targetChannelUrl) %>)">
+                            <button class="border border-blue-500/40 bg-blue-500/5 hover:bg-blue-500/10 text-blue-400 rounded-full px-4 py-1.5 text-xs font-semibold transition me-2" onclick="downloadChannel(<%- JSON.stringify(targetChannelUrl) %>)">
                                 📥 Télécharger la chaîne
                             </button>
                         <% } %>
                         <div class="dropdown me-2">
-                            <button class="btn btn-outline-warning btn-sm dropdown-toggle" type="button" id="playlistDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <button class="border border-yellow-500/40 bg-yellow-500/5 hover:bg-yellow-500/10 text-yellow-400 rounded-full px-4 py-1.5 text-xs font-semibold transition dropdown-toggle me-2" type="button" id="playlistDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                                 Ajouter à une playlist
                             </button>
                             <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="playlistDropdown">
@@ -139,9 +110,9 @@
                             </ul>
                         </div>
                         <% if (typeof nextVideo !== 'undefined' && nextVideo) { %>
-                            <button onclick="playNext()" class="btn btn-outline-primary btn-sm me-2">Vidéo suivante</button>
+                            <button onclick="playNext()" class="border border-blue-500/40 bg-blue-500/5 hover:bg-blue-500/10 text-blue-400 rounded-full px-4 py-1.5 text-xs font-semibold transition me-2">Vidéo suivante</button>
                         <% } %>
-                        <a href="/delete?id=<%= encodeURIComponent(code) %>" class="btn btn-outline-danger btn-sm">Supprimer</a>
+                        <a href="/delete?id=<%= encodeURIComponent(code) %>" class="border border-red-500/40 bg-red-500/5 hover:bg-red-500/10 text-red-400 rounded-full px-4 py-1.5 text-xs font-semibold transition">Supprimer</a>
                     </div>
                 </div>
 

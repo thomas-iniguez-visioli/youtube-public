@@ -1,0 +1,41 @@
+<% const _active = (typeof activePage !== 'undefined' && activePage) ? activePage : ''; %>
+<% const pill = 'border rounded-full px-4 py-1.5 font-medium transition text-sm whitespace-nowrap'; %>
+<% const pillOn = pill + ' border-white/25 bg-white/10 text-white'; %>
+<% const pillOff = pill + ' border-white/10 hover:bg-white/5 text-neutral-300'; %>
+<nav class="sticky top-0 z-50 bg-[#050505]/80 backdrop-blur-xl border-b border-white/5 px-6 py-3 flex flex-col gap-3">
+    <div class="flex items-center justify-between gap-4 w-full">
+        <a class="flex items-center gap-3 text-white font-bold shrink-0" href="/">
+            <img src="/favicon.ico" width="30" height="30" alt="">
+            <div class="flex flex-col">
+                <strong class="leading-none text-base">YouTube Downloader</strong>
+                <span class="text-[10px] text-neutral-400 mt-1">v<%= typeof appVersion !== 'undefined' ? appVersion : '' %></span>
+            </div>
+        </a>
+
+        <div class="flex-1 max-w-2xl mx-4">
+            <form id="commandForm" class="flex flex-col m-0 w-full">
+                <div class="flex items-center gap-2">
+                    <input class="bg-white/3 border border-white/5 text-white rounded-full px-5 py-2 text-sm w-full focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition" type="text" id="commandInput" placeholder="Coller une URL YouTube..." required>
+                    <button class="bg-blue-600 hover:bg-blue-700 text-white rounded-full px-6 py-2 text-sm font-semibold transition shadow-lg shadow-blue-500/20 shrink-0" type="submit">Télécharger</button>
+                    <button type="button" class="border border-white/10 hover:bg-white/5 rounded-full p-2 text-sm transition shrink-0" title="Changer le dossier de téléchargement" onclick="changeFolder()">📂</button>
+                </div>
+                <small class="text-[10px] text-neutral-500 text-center mt-1">Fichier backlog : <%= typeof backlogFile !== 'undefined' ? backlogFile : '' %></small>
+            </form>
+        </div>
+
+        <div class="w-48 hidden md:block shrink-0"></div>
+    </div>
+
+    <div class="flex items-center justify-center gap-2 flex-wrap text-sm w-full">
+        <a href="https://github.com/sponsors/alphaleadership" target="_blank" class="<%= pillOff %> border-red-500/50 hover:bg-red-500/10 text-red-400">💖 Sponsor</a>
+        <a href="/patchnotes" class="<%= _active === 'patchnotes' ? pillOn : pillOff %>">📜 Notes</a>
+        <a href="/suggestions" class="<%= _active === 'suggestions' ? pillOn : pillOff %>">✨ Suggestions</a>
+        <a href="/followed-channels" class="<%= _active === 'followed-channels' ? pillOn : pillOff %>">📺 Suivis</a>
+        <a href="/favorites" class="<%= _active === 'favorites' ? pillOn : pillOff %> border-red-500/30 hover:bg-red-500/10 text-red-400">❤ Favoris (<%= typeof favoritesCount !== 'undefined' ? favoritesCount : 0 %>)</a>
+        <a href="/queue" class="<%= _active === 'queue' ? pillOn : pillOff %> border-emerald-500/30 hover:bg-emerald-500/10 text-emerald-400">▶ File (<%= typeof queueCount !== 'undefined' ? queueCount : 0 %>)</a>
+        <a href="/playlists" class="<%= _active === 'playlists' ? pillOn : pillOff %> border-yellow-500/30 hover:bg-yellow-500/10 text-yellow-400">📁 Playlists</a>
+        <a href="/history" class="<%= _active === 'history' ? pillOn : pillOff %> border-cyan-500/30 hover:bg-cyan-500/10 text-cyan-400">🕘 Historique (<%= typeof historyCount !== 'undefined' ? historyCount : 0 %>/<%= typeof historyLimit !== 'undefined' ? historyLimit : 0 %>)</a>
+        <a href="/unzipped" class="<%= _active === 'unzipped' ? pillOn : pillOff %> border-orange-500/30 hover:bg-orange-500/10 text-orange-400">📦 Dézippées</a>
+        <button onclick="clearServerCache()" class="<%= pillOff %> border-purple-500/30 hover:bg-purple-500/10 text-purple-400" title="Vider les vidéos temporaires et le cache">🧹 Vider le cache</button>
+    </div>
+</nav>

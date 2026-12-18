@@ -20,28 +20,13 @@
     <!-- Toast Container -->
     <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1060;"></div>
 
-    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
-        <div class="container-fluid">
-            <a class="navbar-brand d-flex align-items-center" href="/">
-                <img src="/favicon.ico" width="30" height="30" class="me-2" alt="">
-                <strong>YouTube Downloader</strong>
-            </a>
-            <div class="d-flex ms-auto gap-2 flex-wrap">
-                <a href="/" class="btn btn-outline-secondary rounded-pill px-4">🏠 Accueil</a>
-                <a href="/suggestions" class="btn btn-outline-primary rounded-pill px-4">✨ Suggestions</a>
-                <a href="/followed-channels" class="btn btn-warning rounded-pill px-4">📺 Suivis</a>
-                <a href="/favorites" class="btn btn-outline-danger rounded-pill px-4">Favoris (<%= typeof favoritesCount !== 'undefined' ? favoritesCount : 0 %>)</a>
-                <a href="/queue" class="btn btn-outline-success rounded-pill px-4">File (<%= typeof queueCount !== 'undefined' ? queueCount : 0 %>)</a>
-                <a href="/history" class="btn btn-outline-info rounded-pill px-4">Historique</a>
-            </div>
-        </div>
-    </nav>
+        <%- include('partials/nav', { activePage: 'followed-channels' }) %>
 
-    <div class="container-fluid px-4 mt-4">
+    <div class="max-w-7xl mx-auto px-6 mt-6">
         <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
-            <h2 class="text-white mb-0">📺 Chaînes suivies</h2>
+            <h2 class="text-xl font-bold text-white">📺 Chaînes suivies</h2>
             <div class="d-flex gap-2">
-                <button id="syncAllBtn" class="btn btn-outline-info rounded-pill px-4">
+                <button id="syncAllBtn" class="border border-cyan-500/40 hover:bg-cyan-500/10 text-cyan-400 rounded-full px-4 py-1.5 text-sm font-medium transition">
                     🔄 Vérifier maintenant
                 </button>
             </div>
@@ -49,15 +34,14 @@
 
         <!-- Barre de progression de la vérification -->
         <div id="syncProgressBar" class="mb-4" style="display:none;">
-            <div class="card bg-dark border-secondary">
-                <div class="card-body py-3">
+            <div class="bg-[#0c0c0c]/80 border border-white/5 rounded-2xl backdrop-blur-md">
+                <div class="p-3">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span id="syncProgressLabel" class="text-white" style="font-size:0.9rem;">Vérification en cours...</span>
-                        <span id="syncProgressCount" class="text-muted" style="font-size:0.8rem;">0 / 0</span>
+                        <span id="syncProgressLabel" class="text-white text-sm">Vérification en cours...</span>
+                        <span id="syncProgressCount" class="text-neutral-500 text-xs">0 / 0</span>
                     </div>
-                    <div class="progress" style="height:6px; background:rgba(255,255,255,0.1); border-radius:3px;">
-                        <div id="syncProgressFill" class="progress-bar progress-bar-striped progress-bar-animated"
-                             role="progressbar" style="width:0%; background:linear-gradient(90deg,#3b82f6,#8b5cf6);"></div>
+                    <div class="h-1.5 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.1);">
+                        <div id="syncProgressFill" role="progressbar" class="h-full" style="width:0%; background:linear-gradient(90deg,#3b82f6,#8b5cf6);"></div>
                     </div>
                 </div>
             </div>
@@ -67,15 +51,15 @@
             <div class="text-center py-5">
                 <p class="text-muted fs-5">Vous ne suivez aucune chaîne pour l'instant.</p>
                 <p class="text-muted">Rendez-vous sur la page d'une chaîne et cliquez sur <strong>➕ Suivre cette chaîne</strong>.</p>
-                <a href="/" class="btn btn-outline-primary rounded-pill px-5 mt-3">Explorer ma bibliothèque</a>
+                <a href="/" class="border border-blue-500/30 hover:bg-blue-500/10 text-blue-400 rounded-full px-5 py-2 text-sm font-semibold transition inline-block mt-3">Explorer ma bibliothèque</a>
             </div>
         <% } else { %>
             <div class="row" id="channelsList">
                 <% followedChannels.forEach(function(ch) { %>
                     <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-4" id="channel-card-<%= encodeURIComponent(ch.name) %>">
-                        <div class="card bg-dark text-white border-secondary h-100" style="border-radius:12px; overflow:hidden;">
+                        <div class="bg-[#0c0c0c]/80 text-white border border-white/5 rounded-2xl overflow-hidden h-full backdrop-blur-md transition duration-200">
                             <!-- Miniature de la dernière vidéo -->
-                            <div style="position:relative; height:120px; overflow:hidden; background:#1a1a1a;">
+                            <div class="relative h-[120px] overflow-hidden bg-neutral-950">
                                 <% if (ch.lastVideo) { %>
                                     <img src="/thumbnail/<%= ch.lastVideo.yid %>"
                                          alt="Dernière vidéo"
@@ -88,10 +72,9 @@
                                      style="position:absolute; bottom:8px; left:8px; width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,0.3);">
                             </div>
 
-                            <div class="card-body p-3 d-flex flex-column gap-2">
+                            <div class="p-3 flex flex-col gap-2">
                                 <a href="/channel?name=<%= encodeURIComponent(ch.name) %>"
-                                   class="text-white text-decoration-none fw-bold text-truncate"
-                                   style="font-size:0.95rem;"
+                                   class="text-white no-underline font-bold truncate text-sm"
                                    title="<%= ch.name %>">
                                     <%= ch.name %>
                                 </a>
@@ -118,11 +101,10 @@
 
                                 <div class="d-flex gap-1 mt-auto">
                                     <a href="/channel?name=<%= encodeURIComponent(ch.name) %>"
-                                       class="btn btn-outline-primary btn-sm flex-grow-1" style="font-size:0.75rem;">
+                                       class="border border-blue-500/40 hover:bg-blue-500/10 text-blue-400 rounded-full px-3 py-1.5 text-xs font-semibold flex-1 text-center transition">
                                         Voir les vidéos
                                     </a>
-                                    <button class="btn btn-outline-danger btn-sm"
-                                            style="font-size:0.75rem;"
+                                    <button class="border border-red-500/40 hover:bg-red-500/10 text-red-400 rounded-full px-3 py-1.5 text-xs font-semibold transition"
                                             onclick="unfollowChannel(<%- JSON.stringify(ch.name).replace(/\"/g, '&quot;') %>, this)"
                                             title="Ne plus suivre">
                                         ✕

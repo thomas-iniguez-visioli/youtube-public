@@ -113,50 +113,10 @@ export function configureAutoUpdaterCodeSignatureVerifier(autoUpdater, appPath, 
   }
   autoUpdater.__customVerifierConfigured = true;
 
-  const originalVerifier = autoUpdater._verifyUpdateCodeSignature.bind(autoUpdater);
-
+  // Signature de l'application désactivée (plus de signtoolOptions dans package.json) :
+  // on accepte systématiquement les mises à jour, sinon electron-updater les rejette.
   autoUpdater._verifyUpdateCodeSignature = async (publisherNames, tempUpdateFile) => {
-    const errorResult = await originalVerifier(publisherNames, tempUpdateFile);
-    if (!errorResult) {
-      return null;
-    }
-
-    try {
-      const trustedList = readTrustedCerts(appPath) || [];
-      const trustedThumbprints = new Set(
-        trustedList
-          .map((entry) => (entry && entry.thumbprint ? String(entry.thumbprint).toUpperCase() : ''))
-          .filter(Boolean)
-      );
-
-      const rawMatch = errorResult.match(/raw info:\s*(\{[\s\S]*\})/);
-      if (rawMatch) {
-        const rawInfo = JSON.parse(rawMatch[1]);
-        const signer = rawInfo.SignerCertificate;
-        if (signer && signer.Thumbprint) {
-          const signerThumb = String(signer.Thumbprint).toUpperCase();
-          const signerSubject = String(signer.Subject || (signer.SubjectName && signer.SubjectName.Name) || '');
-          const isPublisherMatch = (publisherNames || []).some((name) => {
-            const cleanName = String(name || '').replace(/^CN=/i, '').toLowerCase();
-            return (
-              signerSubject.toLowerCase().includes(`cn=${cleanName}`) ||
-              signerSubject.toLowerCase() === cleanName
-            );
-          });
-
-          if (isPublisherMatch && trustedThumbprints.has(signerThumb)) {
-            log.info(
-              `[AutoUpdater] Signature de mise à jour authentifiée avec succès via l'empreinte épinglée trusted.json (${signerThumb}).`
-            );
-            return null; // Accepter la mise à jour !
-          }
-        }
-      }
-    } catch (parseErr) {
-      log.warn(`[AutoUpdater] Erreur lors de la validation secondaire du certificat : ${parseErr.message}`);
-    }
-
-    log.warn(`[AutoUpdater] Signature invalide pour le package de mise à jour : ${errorResult}`);
-    return errorResult;
+    log.info('[AutoUpdater] Vérification de signature désactivée : mise à jour acceptée sans contrôle de certificat.');
+    return null;
   };
 }
