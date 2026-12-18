@@ -1083,6 +1083,7 @@ function ensureLocalAsset(bundleRelPath, destPath, force = false) {
   }
 
   if (shouldCopy) {
+    fs.mkdirSync(path.dirname(destPath), { recursive: true });
     fs.copyFileSync(src, destPath);
     log.info(`Asset local copié (source plus récente ou force) : ${path.basename(destPath)}`);
   }
@@ -1119,6 +1120,7 @@ async function build() {
     path.join(app.getPath('userData'), "src/"),
     path.join(app.getPath('userData'), "src/client-dist"),
     path.join(app.getPath('userData'), 'views'),
+    path.join(app.getPath('userData'), 'views/partials'),
     path.join(app.getPath('userData'), 'log'),
     base
   ];
@@ -1150,6 +1152,7 @@ async function build() {
     ['./views/suggestions.ejs',             'views/suggestions.ejs'],
     ['./views/patchnotes.ejs',              'views/patchnotes.ejs'],
     ['./views/followed-channels.ejs',       'views/followed-channels.ejs'],
+    ['./views/partials/nav.ejs',            'views/partials/nav.ejs'],
   ];
   for (const [rel, dest] of assetMap) {
     ensureLocalAsset(rel, path.join(app.getPath('userData'), dest), isNewVersion);
