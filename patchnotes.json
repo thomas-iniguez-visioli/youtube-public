@@ -1,5 +1,15 @@
 [
   {
+    "version": "2.1.33",
+    "date": "2026-12-18",
+    "categories": {
+      "Corrigé": [
+        "**Téléchargements yt-dlp** : retries renforcés (`--retries 10`, `--fragment-retries 10`, `--extractor-retries 10`) et throttling (`--sleep-requests 1`, `--sleep-interval 1`) pour éviter les HTTP 429 de YouTube sur sous-titres/commentaires ; commentaires plafonnés à 25",
+        "Un échec non fatal de yt-dlp (ex: 429 sur sous-titres) ne fait plus échouer la vidéo si le fichier final a été produit"
+      ]
+    }
+  },
+  {
     "version": "2.1.32",
     "date": "2026-12-18",
     "categories": {

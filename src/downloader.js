@@ -38,7 +38,13 @@ function createDownloadArgs(parameter, ffmpegDir, storagePath, outputFileFormat,
     '--sub-langs', 'fr.*,en.*,all',
     '--convert-subs', 'vtt',
     '--write-comments',
-    '--extractor-args', 'youtube:max_comments=100',
+    '--extractor-args', 'youtube:max_comments=25',
+    '--retries', '10',
+    '--fragment-retries', '10',
+    '--extractor-retries', '10',
+    '--sleep-requests', '1',
+    '--sleep-interval', '1',
+    '--max-sleep-interval', '3',
     '-o', path.join(storagePath, outputFileFormat)
   ];
   if (ffmpegDir) {
@@ -88,6 +94,7 @@ function runDownload(ytdlpPath, args, logger, onVideoFinished, onProgress, onPro
     // onVideoFinished qu'après un exit code 0, pour éviter une fausse notification
     // "terminé" (race condition downloader -> serveur).
     const completedFiles = new Set();
+    const finalFiles = new Set(); // fichiers finaux produits (merge / déjà téléchargé)
 
     childProcess.stdout.on('data', (data) => {
       const output = data.toString();
@@ -108,8 +115,10 @@ function runDownload(ytdlpPath, args, logger, onVideoFinished, onProgress, onPro
 
         if (mergeMatch) {
           completedFiles.add(mergeMatch[1]);
+          finalFiles.add(mergeMatch[1]);
         } else if (alreadyMatch) {
           completedFiles.add(alreadyMatch[1]);
+          finalFiles.add(alreadyMatch[1]);
         } else if (destMatch) {
           const destFile = destMatch[1];
           if (destFile.endsWith('.mp4') && !/\.f\d+\.mp4$/.test(destFile) && !/\.temp\./.test(destFile)) {
@@ -144,6 +153,18 @@ function runDownload(ytdlpPath, args, logger, onVideoFinished, onProgress, onPro
         // Émettre uniquement maintenant : le processus a réussi, les fichiers existent.
         if (onVideoFinished) {
           for (const file of completedFiles) {
+            onVideoFinished(file);
+          }
+        }
+        resolve();
+      } else if (finalFiles.size > 0) {
+        // Échec non fatal (ex: HTTP 429 sur sous-titres/commentaires) mais le fichier final existe :
+        // on retient le succès partiel pour ne pas perdre la vidéo téléchargée.
+        if (logger) {
+          logger.warn(`ytdlp a quitté avec le code ${code} mais le fichier final existe (${[...finalFiles].join(', ')}) : succès partiel retenu.`);
+        }
+        if (onVideoFinished) {
+          for (const file of finalFiles) {
             onVideoFinished(file);
           }
         }
