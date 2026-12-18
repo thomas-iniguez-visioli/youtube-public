@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.1.32",
+    "date": "2026-12-18",
+    "categories": {
+      "Corrigé": [
+        "**Fix crash au démarrage** : le partiel de navigation `views/partials/nav.ejs` est désormais copié dans le dossier utilisateur au démarrage (l'include EJS échouait dans l'app packagée)"
+      ]
+    }
+  },
+  {
     "version": "2.1.31",
     "date": "2026-12-18",
     "categories": {
