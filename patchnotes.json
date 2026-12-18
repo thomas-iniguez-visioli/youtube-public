@@ -1,5 +1,17 @@
 [
   {
+    "version": "2.1.31",
+    "date": "2026-12-18",
+    "categories": {
+      "Ajouté": [
+        "**Refonte de l'interface** : barre de navigation partagée entre toutes les vues et écrans restylés (cartes, pilules d'action, suggestions, chaînes suivies, notes de version)"
+      ],
+      "Changé": [
+        "**Signature de l'application désactivée** (build local, CI et vérification auto-updater) pour corriger l'auto-update"
+      ]
+    }
+  },
+  {
     "version": "2.1.26",
     "date": "2026-10-29",
     "categories": {
